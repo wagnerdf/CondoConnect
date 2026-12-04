@@ -1,0 +1,20 @@
+# Maven
+target/
+
+# Eclipse
+.metadata/
+.recommenders/
+
+# IntelliJ
+.idea/
+*.iml
+
+# Sistema operacional
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Arquivos temporários
+*.tmp
