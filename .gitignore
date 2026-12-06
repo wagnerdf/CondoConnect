@@ -18,3 +18,6 @@ Thumbs.db
 
 # Arquivos temporários
 *.tmp
+
+# Database credentials
+src/main/resources/application.properties
