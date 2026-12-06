@@ -6,8 +6,13 @@ import javax.sql.DataSource;
 
 import jakarta.persistence.EntityManagerFactory;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.PropertySource;
+import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
+import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.orm.jpa.JpaTransactionManager;
 import org.springframework.orm.jpa.LocalContainerEntityManagerFactoryBean;
 import org.springframework.orm.jpa.vendor.HibernateJpaVendorAdapter;
@@ -15,27 +20,47 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.annotation.EnableTransactionManagement;
 
 /**
- * Configuração da integração entre Spring, JPA e Hibernate.
- *
- * Esta classe centraliza as configurações necessárias para utilizar
- * o Hibernate como provedor JPA, incluindo a criação do EntityManagerFactory
- * e o gerenciamento de transações.
- *
- * @author CondoConnect
- * @version 1.0
+ * Configuração da integração entre Spring, JPA,
+ * Hibernate e PostgreSQL.
  */
 @Configuration
 @EnableTransactionManagement
+@EnableJpaRepositories(basePackages = "br.com.condoconnect.repository")
+@ComponentScan(basePackages = "br.com.condoconnect.service")
+@PropertySource("classpath:application.properties")
 public class JpaConfig {
 
-	/**
-     * Configura e disponibiliza o EntityManagerFactory.
-     *
-     * Define a fonte de dados, o pacote onde estarão as entidades
-     * JPA e as propriedades específicas do Hibernate.
-     *
-     * @param dataSource fonte de dados utilizada para conexão com o banco
-     * @return configuração do EntityManagerFactory
+    @Value("${db.driver}")
+    private String driver;
+
+    @Value("${db.url}")
+    private String url;
+
+    @Value("${db.username}")
+    private String username;
+
+    @Value("${db.password}")
+    private String password;
+
+    /**
+     * Configura a conexão com o banco de dados.
+     */
+    @Bean
+    public DataSource dataSource() {
+
+        DriverManagerDataSource dataSource =
+                new DriverManagerDataSource();
+
+        dataSource.setDriverClassName(driver);
+        dataSource.setUrl(url);
+        dataSource.setUsername(username);
+        dataSource.setPassword(password);
+
+        return dataSource;
+    }
+
+    /**
+     * Configura o EntityManagerFactory do Hibernate.
      */
     @Bean
     public LocalContainerEntityManagerFactoryBean entityManagerFactory(
@@ -45,9 +70,7 @@ public class JpaConfig {
                 new LocalContainerEntityManagerFactoryBean();
 
         factory.setDataSource(dataSource);
-
         factory.setPackagesToScan("br.com.condoconnect.model");
-
         factory.setJpaVendorAdapter(new HibernateJpaVendorAdapter());
 
         Properties properties = new Properties();
@@ -56,9 +79,7 @@ public class JpaConfig {
                 "org.hibernate.dialect.PostgreSQLDialect");
 
         properties.put("hibernate.show_sql", "true");
-
         properties.put("hibernate.format_sql", "true");
-
         properties.put("hibernate.hbm2ddl.auto", "update");
 
         factory.setJpaProperties(properties);
@@ -66,15 +87,8 @@ public class JpaConfig {
         return factory;
     }
 
-
     /**
-     * Configura o gerenciador de transações da aplicação.
-     *
-     * Permite que o Spring controle as transações realizadas
-     * por meio do JPA e do Hibernate.
-     *
-     * @param entityManagerFactory fábrica de gerenciadores JPA
-     * @return gerenciador de transações JPA
+     * Configura o gerenciador de transações JPA.
      */
     @Bean
     public PlatformTransactionManager transactionManager(
