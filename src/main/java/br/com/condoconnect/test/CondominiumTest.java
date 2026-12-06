@@ -1,5 +1,7 @@
 package br.com.condoconnect.test;
 
+import java.util.Optional;
+
 import org.springframework.context.annotation.AnnotationConfigApplicationContext;
 
 import br.com.condoconnect.config.JpaConfig;
@@ -13,59 +15,70 @@ public class CondominiumTest {
         try (AnnotationConfigApplicationContext context =
                 new AnnotationConfigApplicationContext(JpaConfig.class)) {
 
-            CondominiumService service =
-                    context.getBean(CondominiumService.class);
+            CondominiumService service = context.getBean(CondominiumService.class);
 
-            // CREATE - Cadastro
-            System.out.println("\n=== CREATE ===");
-
+            // 1. CREATE - Register a condominium
             Condominium condominium = new Condominium();
+
             condominium.setName("Residencial Jardim das Flores");
+            condominium.setCnpj("12.345.678/0001-90");
+            condominium.setPhone("(61) 3333-4444");
+            condominium.setEmail("contato@jardimdasflores.com.br");
+            condominium.setZipCode("70000-000");
+            condominium.setStreet("Rua das Flores");
+            condominium.setNumber("150");
+            condominium.setComplement("Bloco A");
+            condominium.setNeighborhood("Centro");
+            condominium.setCity("Brasília");
+            condominium.setState("DF");
 
             Condominium saved = service.save(condominium);
 
-            System.out.println("Condominium registered successfully!");
+            System.out.println("CREATE SUCCESSFUL");
             System.out.println("ID: " + saved.getId());
             System.out.println("Name: " + saved.getName());
+            System.out.println("CNPJ: " + saved.getCnpj());
 
-            Long condominiumId = saved.getId();
+            // 2. READ - Search condominium by ID
+            Optional<Condominium> result = service.findById(saved.getId());
 
-            // READ - Consulta
-            System.out.println("\n=== READ ===");
+            if (result.isEmpty()) {
+                throw new IllegalStateException("Condominium was not found.");
+            }
 
-            Condominium found = service.findById(condominiumId)
-                    .orElseThrow(() ->
-                            new RuntimeException("Condominium not found!"));
+            Condominium found = result.get();
 
-            System.out.println("Condominium found successfully!");
-            System.out.println("ID: " + found.getId());
-            System.out.println("Name: " + found.getName());
+            if (!"12.345.678/0001-90".equals(found.getCnpj())
+                    || !"Brasília".equals(found.getCity())
+                    || !"DF".equals(found.getState())) {
+                throw new IllegalStateException("Condominium data was not persisted correctly.");
+            }
 
-            // UPDATE - Atualização
-            System.out.println("\n=== UPDATE ===");
+            System.out.println("READ SUCCESSFUL");
+            System.out.println("Address: " + found.getStreet() + ", " + found.getNumber());
+            System.out.println("City: " + found.getCity() + "/" + found.getState());
 
-            found.setName("Residencial Jardim das Flores - Atualizado");
+            // 3. UPDATE - Update condominium information
+            found.setPhone("(61) 99999-8888");
+            found.setEmail("administracao@jardimdasflores.com.br");
 
             Condominium updated = service.save(found);
 
-            System.out.println("Condominium updated successfully!");
-            System.out.println("ID: " + updated.getId());
-            System.out.println("Name: " + updated.getName());
+            System.out.println("UPDATE SUCCESSFUL");
+            System.out.println("New phone: " + updated.getPhone());
+            System.out.println("New email: " + updated.getEmail());
 
-            // DELETE - Exclusão
-            System.out.println("\n=== DELETE ===");
+            // 4. DELETE - Remove condominium
+            service.deleteById(saved.getId());
 
-            service.deleteById(condominiumId);
+            Optional<Condominium> deleted = service.findById(saved.getId());
 
-            boolean exists = service.findById(condominiumId).isPresent();
-
-            if (!exists) {
-                System.out.println("Condominium deleted successfully!");
-            } else {
-                throw new RuntimeException("Condominium deletion failed!");
+            if (deleted.isPresent()) {
+                throw new IllegalStateException("Condominium was not deleted.");
             }
 
-            System.out.println("\n=== CRUD TEST COMPLETED SUCCESSFULLY ===");
+            System.out.println("DELETE SUCCESSFUL");
+            System.out.println("CRUD TEST COMPLETED SUCCESSFULLY");
         }
     }
 }
