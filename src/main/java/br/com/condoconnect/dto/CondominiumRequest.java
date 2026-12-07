@@ -1,21 +1,60 @@
 package br.com.condoconnect.dto;
 
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
+
 /**
  * Represents the data received when creating or updating a condominium.
  */
 public class CondominiumRequest {
 
+    @NotBlank(message = "Condominium name is required.")
+    @Size(max = 150, message = "Name must contain at most 150 characters.")
     private String name;
+
+    @Pattern(
+        regexp = "^$|\\d{2}\\.\\d{3}\\.\\d{3}/\\d{4}-\\d{2}",
+        message = "Invalid CNPJ format. Expected: 00.000.000/0000-00."
+    )
     private String cnpj;
+
+    @Size(max = 20)
     private String phone;
+
+    @Email(message = "Invalid email format.")
+    @Size(max = 150)
     private String email;
+
+    @Pattern(
+        regexp = "^$|\\d{5}-?\\d{3}",
+        message = "Invalid ZIP code format."
+    )
     private String zipCode;
+
+    @Size(max = 150)
     private String street;
+
+    @Size(max = 20)
     private String number;
+
+    @Size(max = 100)
     private String complement;
+
+    @Size(max = 100)
     private String neighborhood;
+
+    @Size(max = 100)
     private String city;
+
+    @Pattern(
+        regexp = "^$|[A-Za-z]{2}",
+        message = "State must contain exactly two letters."
+    )
     private String state;
+
+    // Getters and Setters
 
     public String getName() {
         return name;
