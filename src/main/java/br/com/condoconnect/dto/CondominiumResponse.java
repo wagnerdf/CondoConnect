@@ -1,5 +1,7 @@
 package br.com.condoconnect.dto;
 
+import br.com.condoconnect.model.Condominium;
+
 /**
  * Represents the condominium data returned by the REST API.
  */
@@ -20,6 +22,26 @@ public class CondominiumResponse {
 
     public CondominiumResponse() {
     }
+
+    /**
+     * Converts a Condominium entity into a response DTO.
+     */
+    public CondominiumResponse(Condominium condominium) {
+        this.id = condominium.getId();
+        this.name = condominium.getName();
+        this.cnpj = condominium.getCnpj();
+        this.phone = condominium.getPhone();
+        this.email = condominium.getEmail();
+        this.zipCode = condominium.getZipCode();
+        this.street = condominium.getStreet();
+        this.number = condominium.getNumber();
+        this.complement = condominium.getComplement();
+        this.neighborhood = condominium.getNeighborhood();
+        this.city = condominium.getCity();
+        this.state = condominium.getState();
+    }
+
+    // Getters and Setters
 
     public Long getId() {
         return id;
