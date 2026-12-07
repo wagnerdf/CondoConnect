@@ -94,6 +94,13 @@
 		    <artifactId>hibernate-validator</artifactId>
 		    <version>9.2.0.Final</version>
 		</dependency>
+		
+		<!-- Jackson 3 - JSON Serialization and Deserialization -->
+		<dependency>
+		    <groupId>tools.jackson.core</groupId>
+		    <artifactId>jackson-databind</artifactId>
+		    <version>3.3.0</version>
+		</dependency>
 
     </dependencies>
 
