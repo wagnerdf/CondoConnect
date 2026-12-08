@@ -1,5 +1,7 @@
 package br.com.condoconnect.service;
 
+import java.util.List;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -43,5 +45,19 @@ public class CondominiumService {
         Condominium saved = condominiumRepository.save(condominium);
 
         return new CondominiumResponse(saved);
+    }
+    
+    /**
+     * Retrieves all registered condominiums.
+     *
+     * @return list of condominium responses
+     */
+    @Transactional(readOnly = true)
+    public List<CondominiumResponse> findAll() {
+
+        return condominiumRepository.findAll()
+                .stream()
+                .map(CondominiumResponse::new)
+                .toList();
     }
 }
