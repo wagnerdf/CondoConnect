@@ -60,4 +60,20 @@ public class CondominiumService {
                 .map(CondominiumResponse::new)
                 .toList();
     }
+    
+    /**
+     * Retrieves a condominium by its ID.
+     *
+     * @param id condominium identifier
+     * @return condominium response
+     */
+    @Transactional(readOnly = true)
+    public CondominiumResponse findById(Long id) {
+
+        Condominium condominium = condominiumRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException(
+                        "Condominium not found with ID: " + id));
+
+        return new CondominiumResponse(condominium);
+    }
 }

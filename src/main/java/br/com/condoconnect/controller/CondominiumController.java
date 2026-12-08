@@ -5,6 +5,7 @@ import java.util.List;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -58,5 +59,16 @@ public class CondominiumController {
                 condominiumService.findAll();
 
         return ResponseEntity.ok(condominiums);
+    }
+    
+    /**
+     * Retrieves a condominium by its ID.
+     */
+    @GetMapping("/{id}")
+    public ResponseEntity<CondominiumResponse> findById(
+            @PathVariable("id") Long id) {
+
+        CondominiumResponse response = condominiumService.findById(id);
+        return ResponseEntity.ok(response);
     }
 }
