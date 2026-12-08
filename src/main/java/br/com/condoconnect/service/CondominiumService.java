@@ -106,4 +106,17 @@ public class CondominiumService {
 
         return new CondominiumResponse(updated);
     }
+    
+    /**
+     * Deletes an existing condominium by its ID.
+     *
+     * @param id condominium identifier
+     */
+    public void delete(Long id) {
+        Condominium condominium = condominiumRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException(
+                        "Condominium not found with ID: " + id));
+
+        condominiumRepository.delete(condominium);
+    }
 }

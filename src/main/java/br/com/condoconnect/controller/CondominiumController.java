@@ -4,6 +4,7 @@ import java.net.URI;
 import java.util.List;
 
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -84,5 +85,16 @@ public class CondominiumController {
         CondominiumResponse response = condominiumService.update(id, request);
 
         return ResponseEntity.ok(response);
+    }
+    
+    /**
+     * Deletes an existing condominium by its ID.
+     */
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> delete(@PathVariable("id") Long id) {
+
+        condominiumService.delete(id);
+
+        return ResponseEntity.noContent().build();
     }
 }
