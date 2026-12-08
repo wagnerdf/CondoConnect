@@ -76,4 +76,34 @@ public class CondominiumService {
 
         return new CondominiumResponse(condominium);
     }
+    
+    /**
+     * Updates an existing condominium.
+     *
+     * @param id condominium identifier
+     * @param request condominium data to update
+     * @return updated condominium response
+     */
+    public CondominiumResponse update(Long id, CondominiumRequest request) {
+
+        Condominium condominium = condominiumRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException(
+                        "Condominium not found with ID: " + id));
+
+        condominium.setName(request.getName());
+        condominium.setCnpj(request.getCnpj());
+        condominium.setPhone(request.getPhone());
+        condominium.setEmail(request.getEmail());
+        condominium.setZipCode(request.getZipCode());
+        condominium.setStreet(request.getStreet());
+        condominium.setNumber(request.getNumber());
+        condominium.setComplement(request.getComplement());
+        condominium.setNeighborhood(request.getNeighborhood());
+        condominium.setCity(request.getCity());
+        condominium.setState(request.getState());
+
+        Condominium updated = condominiumRepository.save(condominium);
+
+        return new CondominiumResponse(updated);
+    }
 }
