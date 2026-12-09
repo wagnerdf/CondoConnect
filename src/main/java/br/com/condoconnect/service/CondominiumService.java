@@ -7,6 +7,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import br.com.condoconnect.dto.CondominiumRequest;
 import br.com.condoconnect.dto.CondominiumResponse;
+import br.com.condoconnect.exception.ResourceNotFoundException;
 import br.com.condoconnect.model.Condominium;
 import br.com.condoconnect.repository.CondominiumRepository;
 
@@ -71,8 +72,8 @@ public class CondominiumService {
     public CondominiumResponse findById(Long id) {
 
         Condominium condominium = condominiumRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException(
-                        "Condominium not found with ID: " + id));
+        		.orElseThrow(() -> new ResourceNotFoundException(
+        		        "Condominium not found with ID: " + id));
 
         return new CondominiumResponse(condominium);
     }
@@ -87,8 +88,8 @@ public class CondominiumService {
     public CondominiumResponse update(Long id, CondominiumRequest request) {
 
         Condominium condominium = condominiumRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException(
-                        "Condominium not found with ID: " + id));
+        		.orElseThrow(() -> new ResourceNotFoundException(
+        		        "Condominium not found with ID: " + id));
 
         condominium.setName(request.getName());
         condominium.setCnpj(request.getCnpj());
@@ -114,8 +115,8 @@ public class CondominiumService {
      */
     public void delete(Long id) {
         Condominium condominium = condominiumRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException(
-                        "Condominium not found with ID: " + id));
+        		.orElseThrow(() -> new ResourceNotFoundException(
+        		        "Condominium not found with ID: " + id));
 
         condominiumRepository.delete(condominium);
     }
