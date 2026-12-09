@@ -3,6 +3,7 @@ package br.com.condoconnect.exception;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -67,6 +68,27 @@ public class GlobalExceptionHandler {
         problem.setTitle("Validation Error");
         problem.setProperty("code", "VALIDATION_ERROR");
         problem.setProperty("errors", errors);
+
+        return problem;
+    }
+    
+    /**
+     * Handles database integrity constraint violations.
+     *
+     * @param exception exception containing database integrity details
+     * @return standardized HTTP 409 response
+     */
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ProblemDetail handleDataIntegrityViolation(
+            DataIntegrityViolationException exception) {
+
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+                HttpStatus.CONFLICT,
+                "A resource with the same information already exists."
+        );
+
+        problem.setTitle("Data Conflict");
+        problem.setProperty("code", "DATA_CONFLICT");
 
         return problem;
     }
