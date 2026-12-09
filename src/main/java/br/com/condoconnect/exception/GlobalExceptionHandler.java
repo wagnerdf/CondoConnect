@@ -1,7 +1,11 @@
 package br.com.condoconnect.exception;
 
+import java.util.LinkedHashMap;
+import java.util.Map;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
@@ -32,6 +36,37 @@ public class GlobalExceptionHandler {
 
         problem.setTitle("Resource Not Found");
         problem.setProperty("code", "RESOURCE_NOT_FOUND");
+
+        return problem;
+    }
+    
+    /**
+     * Handles request validation errors.
+     *
+     * @param exception exception containing validation errors
+     * @return standardized HTTP 400 response
+     */
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ProblemDetail handleValidationErrors(
+            MethodArgumentNotValidException exception) {
+
+    	Map<String, String> errors = new LinkedHashMap<>();
+
+        exception.getBindingResult().getFieldErrors().forEach(error ->
+                errors.putIfAbsent(
+                        error.getField(),
+                        error.getDefaultMessage()
+                )
+        );
+
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+                HttpStatus.BAD_REQUEST,
+                "One or more fields have validation errors."
+        );
+
+        problem.setTitle("Validation Error");
+        problem.setProperty("code", "VALIDATION_ERROR");
+        problem.setProperty("errors", errors);
 
         return problem;
     }
