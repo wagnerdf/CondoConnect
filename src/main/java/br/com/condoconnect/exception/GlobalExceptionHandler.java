@@ -6,10 +6,12 @@ import java.util.Map;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 /**
  * Centralizes exception handling across all REST controllers.
@@ -89,6 +91,49 @@ public class GlobalExceptionHandler {
 
         problem.setTitle("Data Conflict");
         problem.setProperty("code", "DATA_CONFLICT");
+
+        return problem;
+    }
+    
+    /**
+     * Handles malformed or unreadable request bodies.
+     *
+     * @param exception exception containing request parsing details
+     * @return standardized HTTP 400 response
+     */
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ProblemDetail handleUnreadableMessage(
+            HttpMessageNotReadableException exception) {
+
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+                HttpStatus.BAD_REQUEST,
+                "The request body is invalid or malformed."
+        );
+
+        problem.setTitle("Invalid Request");
+        problem.setProperty("code", "INVALID_REQUEST");
+
+        return problem;
+    }
+    
+    /**
+     * Handles request parameters with incompatible types.
+     *
+     * @param exception exception containing parameter conversion details
+     * @return standardized HTTP 400 response
+     */
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ProblemDetail handleTypeMismatch(
+            MethodArgumentTypeMismatchException exception) {
+
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+                HttpStatus.BAD_REQUEST,
+                "The parameter '" + exception.getName()
+                        + "' has an invalid value."
+        );
+
+        problem.setTitle("Invalid Parameter");
+        problem.setProperty("code", "INVALID_PARAMETER");
 
         return problem;
     }
