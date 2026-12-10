@@ -137,4 +137,27 @@ public class GlobalExceptionHandler {
 
         return problem;
     }
+    
+    /**
+     * Handles unexpected application errors.
+     *
+     * This handler prevents internal technical details from
+     * being exposed through the API response.
+     *
+     * @param exception unexpected application exception
+     * @return standardized HTTP 500 response
+     */
+    @ExceptionHandler(Exception.class)
+    public ProblemDetail handleUnexpectedException(Exception exception) {
+
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+                HttpStatus.INTERNAL_SERVER_ERROR,
+                "An unexpected error occurred while processing the request."
+        );
+
+        problem.setTitle("Internal Server Error");
+        problem.setProperty("code", "INTERNAL_SERVER_ERROR");
+
+        return problem;
+    }
 }
