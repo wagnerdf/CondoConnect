@@ -31,6 +31,8 @@
 
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+        
+        <flyway.version>13.14.0</flyway.version>
 
     </properties>
     
@@ -131,6 +133,20 @@
 		<dependency>
 		    <groupId>org.springframework.security</groupId>
 		    <artifactId>spring-security-crypto</artifactId>
+		</dependency>
+		
+		<!-- Flyway Database Migration -->
+		<dependency>
+		    <groupId>org.flywaydb</groupId>
+		    <artifactId>flyway-core</artifactId>
+		    <version>${flyway.version}</version>
+		</dependency>
+		
+		<!-- Flyway PostgreSQL Support -->
+		<dependency>
+		    <groupId>org.flywaydb</groupId>
+		    <artifactId>flyway-database-postgresql</artifactId>
+		    <version>${flyway.version}</version>
 		</dependency>
 
     </dependencies>
