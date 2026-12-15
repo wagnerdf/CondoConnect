@@ -1,0 +1,31 @@
+package br.com.condoconnect.repository;
+
+import java.util.List;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
+
+import br.com.condoconnect.enums.InvitationStatus;
+import br.com.condoconnect.model.CondominiumInvitation;
+
+/**
+ * Repository responsible for persistence operations
+ * related to the CondominiumInvitation entity.
+ */
+@Repository
+public interface CondominiumInvitationRepository
+        extends JpaRepository<CondominiumInvitation, Long> {
+
+    /**
+     * Finds invitations by email, condominium ID and status.
+     *
+     * @param email invitation email address
+     * @param condominiumId condominium identifier
+     * @param status invitation status
+     * @return a list of matching invitations
+     */
+    List<CondominiumInvitation> findAllByEmailAndCondominium_IdAndStatus(
+            String email,
+            Long condominiumId,
+            InvitationStatus status);
+}
