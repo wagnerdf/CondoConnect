@@ -43,7 +43,7 @@ public class CondominiumInvitation {
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "authorized_by", nullable = false)
-    private CondominiumUser authorizedBy;
+    private User authorizedBy;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false, length = 20)
@@ -111,11 +111,11 @@ public class CondominiumInvitation {
         this.role = role;
     }
 
-    public CondominiumUser getAuthorizedBy() {
+    public User getAuthorizedBy() {
         return authorizedBy;
     }
 
-    public void setAuthorizedBy(CondominiumUser authorizedBy) {
+    public void setAuthorizedBy(User authorizedBy) {
         this.authorizedBy = authorizedBy;
     }
 

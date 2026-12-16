@@ -10,9 +10,11 @@ import br.com.condoconnect.dto.CondominiumInvitationRequest;
 import br.com.condoconnect.dto.CondominiumInvitationResponse;
 import br.com.condoconnect.enums.CondominiumRole;
 import br.com.condoconnect.enums.InvitationStatus;
+import br.com.condoconnect.enums.SystemRole;
 import br.com.condoconnect.model.Condominium;
 import br.com.condoconnect.model.CondominiumInvitation;
 import br.com.condoconnect.model.CondominiumUser;
+import br.com.condoconnect.model.User;
 import br.com.condoconnect.repository.CondominiumInvitationRepository;
 import br.com.condoconnect.repository.CondominiumRepository;
 import br.com.condoconnect.repository.CondominiumUserRepository;
@@ -45,49 +47,51 @@ public class CondominiumInvitationService {
      * Creates a new condominium invitation.
      *
      * @param condominiumId destination condominium identifier
-     * @param authorizedByUserId identifier of the user authorizing the invitation
+     * @param authorizedByUser authenticated user authorizing the invitation
      * @param request invitation data
      * @return created invitation information
      */
     @Transactional
     public CondominiumInvitationResponse createInvitation(
             Long condominiumId,
-            Long authorizedByUserId,
+            User authorizedByUser,
             CondominiumInvitationRequest request) {
 
         Condominium condominium = condominiumRepository.findById(condominiumId)
                 .orElseThrow(() -> new IllegalArgumentException(
                         "Condominium not found."));
 
+        boolean isRoot =
+                authorizedByUser.getSystemRole() == SystemRole.ROOT;
+
         List<CondominiumUser> associations =
                 condominiumUserRepository.findAllByUser_IdAndActiveTrue(
-                        authorizedByUserId);
+                        authorizedByUser.getId());
 
-        CondominiumUser authorizedBy = associations.stream()
+        boolean isAdministrator = associations.stream()
+                .anyMatch(association -> association.getRoles()
+                        .contains(CondominiumRole.ADMINISTRATOR));
+
+        boolean isSyndic = condominiumUserRepository
+                .findByUser_IdAndCondominium_Id(
+                        authorizedByUser.getId(), condominiumId)
+                .filter(CondominiumUser::getActive)
                 .filter(association -> association.getRoles()
-                        .contains(CondominiumRole.ADMINISTRATOR))
-                .findFirst()
-                .orElse(null);
+                        .contains(CondominiumRole.SYNDIC))
+                .isPresent();
 
-        if (authorizedBy == null) {
-            authorizedBy = condominiumUserRepository
-                    .findByUser_IdAndCondominium_Id(
-                            authorizedByUserId, condominiumId)
-                    .filter(CondominiumUser::getActive)
-                    .filter(association -> association.getRoles()
-                            .contains(CondominiumRole.SYNDIC))
-                    .orElseThrow(() -> new IllegalArgumentException(
-                            "User is not authorized to create invitations."));
+        if (!isRoot && !isAdministrator && !isSyndic) {
+            throw new IllegalArgumentException(
+                    "User is not authorized to create invitations.");
         }
 
         LocalDateTime now = LocalDateTime.now();
 
         List<CondominiumInvitation> existingInvitations =
-                invitationRepository
-                        .findAllByEmailAndCondominium_IdAndStatus(
-                                request.getEmail(),
-                                condominiumId,
-                                InvitationStatus.PENDING);
+                invitationRepository.findAllByEmailAndCondominium_IdAndStatus(
+                        request.getEmail(),
+                        condominiumId,
+                        InvitationStatus.PENDING);
 
         for (CondominiumInvitation invitation : existingInvitations) {
 
@@ -105,7 +109,7 @@ public class CondominiumInvitationService {
         invitation.setEmail(request.getEmail());
         invitation.setCondominium(condominium);
         invitation.setRole(request.getRole());
-        invitation.setAuthorizedBy(authorizedBy);
+        invitation.setAuthorizedBy(authorizedByUser);
         invitation.setStatus(InvitationStatus.PENDING);
         invitation.setExpiresAt(now.plusDays(INVITATION_VALIDITY_DAYS));
 
