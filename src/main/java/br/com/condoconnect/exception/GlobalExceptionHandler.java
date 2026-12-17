@@ -2,6 +2,8 @@ package br.com.condoconnect.exception;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
@@ -20,6 +22,9 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
  */
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+	
+	private static final Logger LOGGER =
+	        Logger.getLogger(GlobalExceptionHandler.class.getName());
 
     /**
      * Handles resource not found exceptions.
@@ -149,6 +154,12 @@ public class GlobalExceptionHandler {
      */
     @ExceptionHandler(Exception.class)
     public ProblemDetail handleUnexpectedException(Exception exception) {
+
+        LOGGER.log(
+                Level.SEVERE,
+                "Unexpected error while processing the request.",
+                exception
+        );
 
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(
                 HttpStatus.INTERNAL_SERVER_ERROR,
