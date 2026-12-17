@@ -1,7 +1,10 @@
 package br.com.condoconnect.controller;
 
+import java.util.List;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -33,5 +36,15 @@ public class CondominiumInvitationController {
                 invitationService.createInvitation(condominiumId, request);
 
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+    
+    @GetMapping
+    public ResponseEntity<List<CondominiumInvitationResponse>> getInvitations(
+            @PathVariable("condominiumId") Long condominiumId) {
+
+        List<CondominiumInvitationResponse> invitations =
+                invitationService.getInvitations(condominiumId);
+
+        return ResponseEntity.ok(invitations);
     }
 }

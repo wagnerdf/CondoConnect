@@ -28,4 +28,13 @@ public interface CondominiumInvitationRepository
             String email,
             Long condominiumId,
             InvitationStatus status);
+    
+    /**
+     * Finds all invitations associated with a condominium.
+     *
+     * @param condominiumId condominium identifier
+     * @return a list of condominium invitations
+     */
+    List<CondominiumInvitation> findAllByCondominium_Id(Long condominiumId);
+    
 }

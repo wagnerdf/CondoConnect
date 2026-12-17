@@ -130,6 +130,61 @@ public class CondominiumInvitationService {
 
         return convertToResponse(savedInvitation);
     }
+    
+    /**
+     * Retrieves all invitations for a condominium.
+     *
+     * @param condominiumId destination condominium identifier
+     * @return list of invitation response data
+     */
+    @Transactional(readOnly = true)
+    public List<CondominiumInvitationResponse> getInvitations(
+            Long condominiumId) {
+
+        Authentication authentication =
+                SecurityContextHolder.getContext().getAuthentication();
+
+        if (authentication == null
+                || !authentication.isAuthenticated()
+                || !(authentication.getPrincipal() instanceof User)) {
+            throw new IllegalStateException("Authenticated user not found.");
+        }
+
+        User authenticatedUser = (User) authentication.getPrincipal();
+
+        condominiumRepository.findById(condominiumId)
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "Condominium not found."));
+
+        boolean isRoot =
+                authenticatedUser.getSystemRole() == SystemRole.ROOT;
+
+        List<CondominiumUser> associations =
+                condominiumUserRepository.findAllByUser_IdAndActiveTrue(
+                        authenticatedUser.getId());
+
+        boolean isAdministrator = associations.stream()
+                .anyMatch(association -> association.getRoles()
+                        .contains(CondominiumRole.ADMINISTRATOR));
+
+        boolean isSyndic = condominiumUserRepository
+                .findByUser_IdAndCondominium_Id(
+                        authenticatedUser.getId(), condominiumId)
+                .filter(CondominiumUser::getActive)
+                .filter(association -> association.getRoles()
+                        .contains(CondominiumRole.SYNDIC))
+                .isPresent();
+
+        if (!isRoot && !isAdministrator && !isSyndic) {
+            throw new IllegalArgumentException(
+                    "User is not authorized to view invitations.");
+        }
+
+        return invitationRepository.findAllByCondominium_Id(condominiumId)
+                .stream()
+                .map(this::convertToResponse)
+                .toList();
+    }
 
     /**
      * Converts a CondominiumInvitation entity into a response DTO.
