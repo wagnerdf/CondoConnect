@@ -3,6 +3,8 @@ package br.com.condoconnect.service;
 import java.time.LocalDateTime;
 import java.util.List;
 
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -54,9 +56,19 @@ public class CondominiumInvitationService {
     @Transactional
     public CondominiumInvitationResponse createInvitation(
             Long condominiumId,
-            User authorizedByUser,
             CondominiumInvitationRequest request) {
 
+    	Authentication authentication =
+    	        SecurityContextHolder.getContext().getAuthentication();
+
+    	if (authentication == null
+    	        || !authentication.isAuthenticated()
+    	        || !(authentication.getPrincipal() instanceof User)) {
+    	    throw new IllegalStateException("Authenticated user not found.");
+    	}
+
+    	User authorizedByUser = (User) authentication.getPrincipal();
+    	
         Condominium condominium = condominiumRepository.findById(condominiumId)
                 .orElseThrow(() -> new IllegalArgumentException(
                         "Condominium not found."));
