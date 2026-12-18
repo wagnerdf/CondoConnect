@@ -10,6 +10,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
@@ -25,6 +26,27 @@ public class GlobalExceptionHandler {
 	
 	private static final Logger LOGGER =
 	        Logger.getLogger(GlobalExceptionHandler.class.getName());
+	
+	/**
+	 * Handles missing required request parameters.
+	 *
+	 * @param exception exception containing the missing parameter
+	 * @return standardized HTTP 400 response
+	 */
+	@ExceptionHandler(MissingServletRequestParameterException.class)
+	public ProblemDetail handleMissingRequestParameter(
+	        MissingServletRequestParameterException exception) {
+
+	    ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+	            HttpStatus.BAD_REQUEST,
+	            "The required parameter '" + exception.getParameterName()
+	                    + "' is missing.");
+
+	    problem.setTitle("Missing Required Parameter");
+	    problem.setProperty("code", "MISSING_PARAMETER");
+
+	    return problem;
+	}
 
     /**
      * Handles resource not found exceptions.

@@ -13,6 +13,7 @@ import br.com.condoconnect.dto.CondominiumInvitationResponse;
 import br.com.condoconnect.enums.CondominiumRole;
 import br.com.condoconnect.enums.InvitationStatus;
 import br.com.condoconnect.enums.SystemRole;
+import br.com.condoconnect.exception.ResourceNotFoundException;
 import br.com.condoconnect.model.Condominium;
 import br.com.condoconnect.model.CondominiumInvitation;
 import br.com.condoconnect.model.CondominiumUser;
@@ -200,7 +201,7 @@ public class CondominiumInvitationService {
 
         CondominiumInvitation invitation = invitationRepository
                 .findByToken(token)
-                .orElseThrow(() -> new IllegalArgumentException(
+                .orElseThrow(() -> new ResourceNotFoundException(
                         "Invitation not found."));
 
         if (invitation.getStatus() == InvitationStatus.PENDING
