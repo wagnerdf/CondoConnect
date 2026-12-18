@@ -185,6 +185,33 @@ public class CondominiumInvitationService {
                 .map(this::convertToResponse)
                 .toList();
     }
+    
+    /**
+     * Retrieves an invitation using its security token.
+     *
+     * Updates the invitation status to EXPIRED if its validity period
+     * has elapsed and it is still pending.
+     *
+     * @param token invitation security token
+     * @return invitation response data
+     */
+    @Transactional
+    public CondominiumInvitationResponse getInvitationByToken(String token) {
+
+        CondominiumInvitation invitation = invitationRepository
+                .findByToken(token)
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "Invitation not found."));
+
+        if (invitation.getStatus() == InvitationStatus.PENDING
+                && !invitation.getExpiresAt().isAfter(LocalDateTime.now())) {
+
+            invitation.setStatus(InvitationStatus.EXPIRED);
+            invitationRepository.save(invitation);
+        }
+
+        return convertToResponse(invitation);
+    }
 
     /**
      * Converts a CondominiumInvitation entity into a response DTO.

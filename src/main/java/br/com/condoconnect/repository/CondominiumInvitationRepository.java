@@ -1,6 +1,7 @@
 package br.com.condoconnect.repository;
 
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
@@ -36,5 +37,13 @@ public interface CondominiumInvitationRepository
      * @return a list of condominium invitations
      */
     List<CondominiumInvitation> findAllByCondominium_Id(Long condominiumId);
+    
+    /**
+     * Finds an invitation by its security token.
+     *
+     * @param token invitation security token
+     * @return the matching invitation, if found
+     */
+    Optional<CondominiumInvitation> findByToken(String token);
     
 }

@@ -42,7 +42,10 @@ public class SecurityConfig {
                 )
             )
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/api/auth/**").permitAll()
+            		.requestMatchers(
+            		        "/api/auth/**",
+            		        "/api/invitations/validate"
+            		).permitAll()
                 .anyRequest().authenticated()
             )
             .addFilterBefore(
