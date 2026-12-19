@@ -9,6 +9,7 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -161,6 +162,27 @@ public class GlobalExceptionHandler {
 
         problem.setTitle("Invalid Parameter");
         problem.setProperty("code", "INVALID_PARAMETER");
+
+        return problem;
+    }
+    
+    /**
+     * Handles access denied exceptions.
+     *
+     * @param exception exception containing access denial details
+     * @return standardized HTTP 403 response
+     */
+    @ExceptionHandler(AccessDeniedException.class)
+    public ProblemDetail handleAccessDenied(
+            AccessDeniedException exception) {
+
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+                HttpStatus.FORBIDDEN,
+                "You are not authorized to perform this operation."
+        );
+
+        problem.setTitle("Access Denied");
+        problem.setProperty("code", "ACCESS_DENIED");
 
         return problem;
     }

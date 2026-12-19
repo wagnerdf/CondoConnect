@@ -3,6 +3,7 @@ package br.com.condoconnect.service;
 import java.time.LocalDateTime;
 import java.util.List;
 
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
@@ -100,7 +101,7 @@ public class CondominiumInvitationService {
                 .isPresent();
 
         if (!isRoot && !isAdministrator && !isSyndic) {
-            throw new IllegalArgumentException(
+            throw new AccessDeniedException(
                     "User is not authorized to create invitations.");
         }
 
@@ -183,7 +184,7 @@ public class CondominiumInvitationService {
                 .isPresent();
 
         if (!isRoot && !isAdministrator && !isSyndic) {
-            throw new IllegalArgumentException(
+            throw new AccessDeniedException(
                     "User is not authorized to view invitations.");
         }
 

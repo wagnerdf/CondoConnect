@@ -14,6 +14,7 @@ import br.com.condoconnect.model.User;
 import br.com.condoconnect.repository.CondominiumRepository;
 import br.com.condoconnect.repository.CondominiumUserRepository;
 
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 
@@ -48,7 +49,7 @@ public class CondominiumUserService {
         User authenticatedUser = getAuthenticatedUser();
 
         if (!hasManagementPermission(authenticatedUser, condominiumId)) {
-            throw new IllegalArgumentException(
+            throw new AccessDeniedException(
                     "You are not authorized to manage users in this condominium.");
         }
 
