@@ -117,4 +117,35 @@ public class UserService {
 
         return convertToResponse(user);
     }
+    
+    /**
+     * Registers a new user through a valid condominium invitation.
+     *
+     * @param name user's full name
+     * @param email invitation email address
+     * @param password user's raw password
+     * @return registered user entity
+     */
+    @Transactional
+    public User createUserFromInvitation(
+            String name,
+            String email,
+            String password) {
+
+        if (userRepository.existsByEmail(email)) {
+            throw new IllegalArgumentException(
+                    "Email is already registered.");
+        }
+
+        User user = new User();
+
+        user.setName(name);
+        user.setEmail(email);
+        user.setPassword(passwordEncoder.encode(password));
+        user.setActive(true);
+        user.setEmailVerified(true);
+        user.setSystemRole(SystemRole.USER);
+
+        return userRepository.save(user);
+    }
 }

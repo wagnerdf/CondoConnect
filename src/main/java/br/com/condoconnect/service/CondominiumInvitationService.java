@@ -7,9 +7,12 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
+import org.springframework.http.HttpStatus;
 
 import br.com.condoconnect.dto.CondominiumInvitationRequest;
 import br.com.condoconnect.dto.CondominiumInvitationResponse;
+import br.com.condoconnect.dto.InvitationAcceptanceRequest;
 import br.com.condoconnect.enums.CondominiumRole;
 import br.com.condoconnect.enums.InvitationStatus;
 import br.com.condoconnect.enums.SystemRole;
@@ -35,15 +38,18 @@ public class CondominiumInvitationService {
     private final CondominiumInvitationRepository invitationRepository;
     private final CondominiumRepository condominiumRepository;
     private final CondominiumUserRepository condominiumUserRepository;
+    private final UserService userService;
 
     public CondominiumInvitationService(
             CondominiumInvitationRepository invitationRepository,
             CondominiumRepository condominiumRepository,
-            CondominiumUserRepository condominiumUserRepository) {
+            CondominiumUserRepository condominiumUserRepository,
+            UserService userService) {
 
         this.invitationRepository = invitationRepository;
         this.condominiumRepository = condominiumRepository;
         this.condominiumUserRepository = condominiumUserRepository;
+        this.userService = userService;
     }
 
     /**
@@ -236,5 +242,64 @@ public class CondominiumInvitationService {
         response.setCreatedAt(invitation.getCreatedAt());
 
         return response;
+    }
+    
+    /**
+     * Accepts a condominium invitation and registers the invited user.
+     *
+     * @param token invitation token
+     * @param request user registration data
+     * @return accepted invitation response
+     */
+    @Transactional(noRollbackFor = ResponseStatusException.class)
+    public CondominiumInvitationResponse acceptInvitation(
+            String token,
+            InvitationAcceptanceRequest request) {
+
+        CondominiumInvitation invitation = invitationRepository
+                .findByToken(token)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Invitation not found."));
+
+        if (invitation.getStatus() != InvitationStatus.PENDING) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "This invitation is no longer pending.");
+        }
+
+        if (!invitation.getExpiresAt().isAfter(LocalDateTime.now())) {
+            invitation.setStatus(InvitationStatus.EXPIRED);
+            invitationRepository.save(invitation);
+
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "This invitation has expired.");
+        }
+
+        User user;
+
+        try {
+            user = userService.createUserFromInvitation(
+                    request.getName(),
+                    invitation.getEmail(),
+                    request.getPassword());
+        } catch (IllegalArgumentException exception) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    exception.getMessage());
+        }
+
+        CondominiumUser condominiumUser = new CondominiumUser();
+        condominiumUser.setUser(user);
+        condominiumUser.setCondominium(invitation.getCondominium());
+        condominiumUser.getRoles().add(invitation.getRole());
+        condominiumUser.setActive(true);
+
+        condominiumUserRepository.save(condominiumUser);
+
+        invitation.setStatus(InvitationStatus.ACCEPTED);
+        invitationRepository.save(invitation);
+
+        return convertToResponse(invitation);
     }
 }
