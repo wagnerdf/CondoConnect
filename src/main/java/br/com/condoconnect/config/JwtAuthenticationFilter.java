@@ -18,13 +18,25 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 /**
- * Filter responsible for authenticating requests using JWT tokens.
- */
+Filter responsible for authenticating incoming requests using JWT tokens.
+
+Extracts the Bearer token from the Authorization header, validates it,
+retrieves the associated user and establishes the authentication context
+for the current request.
+
+Only active and email-verified users are authenticated.
+*/
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private final JwtService jwtService;
     private final UserRepository userRepository;
 
+    /**
+    Creates a new JWT authentication filter.
+    
+    @param jwtService service responsible for JWT token operations
+    @param userRepository repository used to retrieve users by email
+    */
     public JwtAuthenticationFilter(
             JwtService jwtService,
             UserRepository userRepository) {
@@ -32,6 +44,20 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         this.userRepository = userRepository;
     }
 
+    /**
+    Processes each request and authenticates the user when a valid JWT
+    Bearer token is provided.
+
+    Requests without a valid token, or associated with inactive or
+    unverified users, continue through the filter chain without
+    establishing an authenticated security context.
+
+    @param request current HTTP request
+    @param response current HTTP response
+    @param filterChain filter chain used to continue request processing
+    @throws ServletException if a servlet-related error occurs
+    @throws IOException if an input or output error occurs
+    */
     @Override
     protected void doFilterInternal(
             HttpServletRequest request,
