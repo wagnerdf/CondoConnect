@@ -6,6 +6,12 @@ import org.springframework.stereotype.Service;
 import br.com.condoconnect.model.User;
 import br.com.condoconnect.repository.UserRepository;
 
+/**
+*Service responsible for handling user authentication.
+*
+*Coordinates user retrieval, password verification, and JWT
+*generation through the authentication components.
+*/
 @Service
 public class AuthService {
 
@@ -13,6 +19,13 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
 
+    /**
+    *Creates an AuthService with the required authentication dependencies.
+    *
+    *@param userRepository repository used to retrieve user accounts
+    *@param passwordEncoder component used to verify user passwords
+    *@param jwtService service responsible for generating JWT tokens
+    */
     public AuthService(
             UserRepository userRepository,
             PasswordEncoder passwordEncoder,
