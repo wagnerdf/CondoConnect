@@ -15,19 +15,33 @@ import br.com.condoconnect.service.CondominiumInvitationService;
 import jakarta.validation.Valid;
 
 /**
- * Controller responsible for public invitation operations.
- */
+*REST controller responsible for handling public condominium invitation operations.
+*
+*Provides endpoints for validating invitation tokens and accepting
+*invitations through user registration.
+*/
 @RestController
 @RequestMapping("/api/invitations")
 public class InvitationController {
 
     private final CondominiumInvitationService invitationService;
 
+    /**
+    *Creates a new invitation controller.
+	*
+    *@param invitationService service responsible for invitation operations
+    */
     public InvitationController(
             CondominiumInvitationService invitationService) {
         this.invitationService = invitationService;
     }
 
+    /**
+    *Validates an invitation using its security token.
+	*
+    *@param token invitation security token
+    *@return HTTP 200 response containing the invitation information
+    */
     @GetMapping("/validate")
     public ResponseEntity<CondominiumInvitationResponse> validateInvitation(
             @RequestParam("token") String token) {
@@ -38,6 +52,13 @@ public class InvitationController {
         return ResponseEntity.ok(response);
     }
     
+    /**
+    *Accepts an invitation and registers the invited user.
+	*
+    *@param token invitation security token
+    *@param request user registration information
+    *@return HTTP 201 response containing the accepted invitation
+    */
     @PostMapping("/accept")
     public ResponseEntity<CondominiumInvitationResponse> acceptInvitation(
             @RequestParam("token") String token,
