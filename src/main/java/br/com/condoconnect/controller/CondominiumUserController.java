@@ -11,12 +11,23 @@ import org.springframework.web.bind.annotation.RestController;
 import br.com.condoconnect.dto.CondominiumUserResponse;
 import br.com.condoconnect.service.CondominiumUserService;
 
+/**
+*REST controller responsible for managing condominium user associations.
+*
+*Provides endpoints for retrieving users associated with a specific
+*condominium.
+*/
 @RestController
 @RequestMapping("/api/condominiums/{condominiumId}/users")
 public class CondominiumUserController {
 
     private final CondominiumUserService condominiumUserService;
 
+    /**
+    *Creates a new condominium user controller.
+	*
+    *@param condominiumUserService service responsible for condominium user operations
+    */
     public CondominiumUserController(
             CondominiumUserService condominiumUserService) {
         this.condominiumUserService = condominiumUserService;
@@ -25,8 +36,8 @@ public class CondominiumUserController {
     /**
      * Returns all users associated with a condominium.
      *
-     * @param condominiumId condominium identifier
-     * @return list of condominium users
+     *@param condominiumId identifier of the condominium
+	 *@return HTTP 200 response containing the list of condominium users
      */
     @GetMapping
     public ResponseEntity<List<CondominiumUserResponse>> getCondominiumUsers(
